@@ -26,16 +26,7 @@
 
     <!-- ===== レベル選択画面 ===== -->
     <section id="level-screen" class="screen glass-card relative-container">
-      <div class="top-buttons">
-        <button id="ranking-btn" class="icon-btn ranking-btn" title="ランキング">🏆</button>
-        <button id="settings-btn" class="icon-btn settings-btn" title="設定">⚙️</button>
-      </div>
-      
-      <div class="player-name-area">
-        <input type="text" id="player-name-input" placeholder="プレイヤー名を入力" autocomplete="off" spellcheck="false" maxlength="15" />
-        <button id="player-name-save-btn" class="btn btn-secondary btn-small">登録</button>
-        <div id="player-name-message" class="name-message"></div>
-      </div>
+      <button id="settings-btn" class="icon-btn settings-btn" title="設定">⚙️</button>
 
       <h2 class="level-title">レベルを選んでください</h2>
       <div class="level-grid">
@@ -200,27 +191,6 @@
       </div>
     </section>
 
-    <!-- ===== ランキング画面 ===== -->
-    <section id="ranking-screen" class="screen glass-card relative-container">
-      <button id="ranking-back-btn" class="icon-btn back-btn" title="戻る">❌</button>
-      <div class="ranking-header">
-        <span class="ranking-icon">🏆</span>
-        <h2 class="ranking-title">ランキング</h2>
-      </div>
-      
-      <div class="ranking-tabs">
-        <button class="tab-btn active" data-level="1級">1級</button>
-        <button class="tab-btn" data-level="準1級">準1級</button>
-        <button class="tab-btn" data-level="2級">2級</button>
-        <button class="tab-btn" data-level="準2級">準2級</button>
-        <button class="tab-btn" data-level="3級">3級</button>
-      </div>
-      
-      <div class="ranking-list" id="ranking-list-container">
-        <div class="loading-spinner">読み込み中...</div>
-      </div>
-    </section>
-
   </div>
 
   <!-- Flash overlay -->
@@ -238,7 +208,6 @@
   <script src="questions_3.js"></script>
   <script src="questions_3b.js"></script>
   <script src="questions_extra.js"></script>
-  <script type="module" src="firebase-db.js"></script>
   <script src="game.js"></script>
 </body>
 

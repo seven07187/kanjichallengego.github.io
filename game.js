@@ -29,7 +29,6 @@
         game: $("#game-screen"),
         gameover: $("#gameover-screen"),
         clear: $("#clear-screen"),
-        ranking: $("#ranking-screen"),
     };
 
     const dom = {
@@ -66,14 +65,6 @@
         clRetryBtn: $("#cl-retry-btn"),
         clTitleBtn: $("#cl-title-btn"),
         retireBtn: $("#retire-btn"),
-        // Ranking
-        rankingBtn: $("#ranking-btn"),
-        rankingBackBtn: $("#ranking-back-btn"),
-        playerNameInput: $("#player-name-input"),
-        playerNameSaveBtn: $("#player-name-save-btn"),
-        playerNameMessage: $("#player-name-message"),
-        tabBtns: document.querySelectorAll(".tab-btn"),
-        rankingListContainer: $("#ranking-list-container"),
     };
 
     // ---- Utility ----
@@ -371,11 +362,6 @@
         if (isNew) setHighscore(STATE.level, STATE.score);
         const displayHs = isNew ? STATE.score : hs;
 
-        // Firebaseへスコアを送信
-        if (window.FirebaseDB && STATE.score > 0) {
-            window.FirebaseDB.submitScore(STATE.level, STATE.score);
-        }
-
         dom.goScore.textContent = STATE.score;
         dom.goHighscore.textContent = displayHs;
         dom.goStreak.textContent = STATE.bestStreak;
@@ -390,11 +376,6 @@
         const isNew = STATE.score > hs;
         if (isNew) setHighscore(STATE.level, STATE.score);
         const displayHs = isNew ? STATE.score : hs;
-
-        // Firebaseへスコアを送信
-        if (window.FirebaseDB && STATE.score > 0) {
-            window.FirebaseDB.submitScore(STATE.level, STATE.score);
-        }
 
         dom.clScore.textContent = STATE.score;
         dom.clHighscore.textContent = displayHs;
@@ -478,123 +459,6 @@
     dom.goTitleBtn.addEventListener("click", () => showScreen("level"));
     dom.clRetryBtn.addEventListener("click", () => startGame(STATE.level));
     dom.clTitleBtn.addEventListener("click", () => showScreen("title"));
-
-    // ---- Ranking & Player Name ----
-    if (dom.rankingBtn) {
-        dom.rankingBtn.addEventListener("click", () => {
-            showScreen("ranking");
-            // アクティブなタブを1級にリセット
-            dom.tabBtns.forEach(b => b.classList.remove("active"));
-            if (dom.tabBtns[0]) dom.tabBtns[0].classList.add("active");
-            loadRanking("1級");
-        });
-    }
-
-    if (dom.rankingBackBtn) {
-        dom.rankingBackBtn.addEventListener("click", () => showScreen("level"));
-    }
-
-    if (dom.playerNameSaveBtn) {
-        dom.playerNameSaveBtn.addEventListener("click", async () => {
-            const newName = dom.playerNameInput.value.trim();
-            dom.playerNameMessage.className = "name-message";
-            dom.playerNameMessage.textContent = "確認中...";
-            
-            if (!window.FirebaseDB) {
-                dom.playerNameMessage.textContent = "システム準備中...";
-                return;
-            }
-
-            try {
-                // 通信が環境により遅れる場合があるため、タイムアウトを長めに設定（30秒）
-                const timeoutPromise = new Promise((_, reject) => {
-                    setTimeout(() => reject(new Error("TIMEOUT")), 30000);
-                });
-                
-                const result = await Promise.race([
-                    window.FirebaseDB.updatePlayerName(newName),
-                    timeoutPromise
-                ]);
-
-                if (result.success) {
-                    dom.playerNameMessage.className = "name-message success";
-                    dom.playerNameMessage.textContent = "名前を登録しました！";
-                } else {
-                    dom.playerNameMessage.className = "name-message error";
-                    dom.playerNameMessage.textContent = result.message;
-                }
-            } catch (e) {
-                console.error(e);
-                dom.playerNameMessage.className = "name-message error";
-                if (e.message === "TIMEOUT") {
-                    dom.playerNameMessage.textContent = "通信がブロックされています(VS Code等のLive Serverで開いてください)";
-                } else {
-                    dom.playerNameMessage.textContent = "予期せぬエラーが発生しました";
-                }
-            }
-            
-            setTimeout(() => {
-                dom.playerNameMessage.textContent = "";
-            }, 5000);
-        });
-    }
-
-    if (dom.tabBtns) {
-        dom.tabBtns.forEach(btn => {
-            btn.addEventListener("click", (e) => {
-                dom.tabBtns.forEach(b => b.classList.remove("active"));
-                e.target.classList.add("active");
-                const level = e.target.getAttribute("data-level");
-                loadRanking(level);
-            });
-        });
-    }
-
-    async function loadRanking(level) {
-        if (!window.FirebaseDB) {
-            dom.rankingListContainer.innerHTML = '<div class="loading-spinner">システム準備中...</div>';
-            return;
-        }
-        dom.rankingListContainer.innerHTML = '<div class="loading-spinner">読み込み中...</div>';
-        const ranking = await window.FirebaseDB.getRanking(level);
-        
-        if (ranking.length === 0) {
-            dom.rankingListContainer.innerHTML = '<div class="loading-spinner">まだ記録がありません</div>';
-            return;
-        }
-
-        let html = "";
-        ranking.forEach((r, idx) => {
-            const rankClass = idx < 3 ? `rank-${idx + 1}` : "";
-            const meClass = r.isMe ? "is-me" : "";
-            html += `
-                <div class="ranking-item ${rankClass} ${meClass}">
-                    <div class="rank-number">${idx + 1}</div>
-                    <div class="rank-name">${escapeHTML(r.name)}</div>
-                    <div class="rank-score">${r.score}</div>
-                </div>
-            `;
-        });
-        dom.rankingListContainer.innerHTML = html;
-    }
-
-    function escapeHTML(str) {
-        return str.replace(/[&<>'"]/g, tag => ({
-            '&': '&amp;',
-            '<': '&lt;',
-            '>': '&gt;',
-            "'": '&#39;',
-            '"': '&quot;'
-        }[tag] || tag));
-    }
-
-    // ---- Init ----
-    // FirebaseDBモジュールが読み込まれるのを少し待ってから名前をセット
-    setTimeout(() => {
-        if (window.FirebaseDB && dom.playerNameInput) {
-            dom.playerNameInput.value = window.FirebaseDB.getPlayerName();
-        }
-    }, 1000);
 
     showScreen("title");
 })();
